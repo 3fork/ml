@@ -29,4 +29,4 @@ curl.exe -L -o play_tennis.csv "https://raw.githubusercontent.com/3fork/ml/main/
 
 ---
 
-**GitHub Repository:** [3fork/ml](https://github.com/3fork/data)
+**GitHub Repository:** [3fork/data](https://github.com/3fork/data)
