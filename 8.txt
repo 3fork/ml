@@ -1,0 +1,54 @@
+
+import numpy as np
+from sklearn.datasets import fetch_openml
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+mnist = fetch_openml('mnist_784', version=1, as_frame=False)
+X, y = mnist.data[:10000], mnist.target[:10000].astype(int)
+
+print("Original shape:", X.shape)
+
+X_scaled = StandardScaler().fit_transform(X)
+
+pca = PCA().fit(X_scaled)
+cum_var = np.cumsum(pca.explained_variance_ratio_)
+n_95 = np.argmax(cum_var >= 0.95) + 1
+
+print("Components needed for 95% variance:", n_95)
+
+plt.figure(figsize=(12, 4))
+
+plt.subplot(1, 2, 1)
+plt.plot(pca.explained_variance_ratio_[:50], marker='o')
+plt.title("Explained Variance per Component")
+plt.xlabel("Principal Component")
+plt.ylabel("Explained Variance Ratio")
+
+plt.subplot(1, 2, 2)
+plt.plot(cum_var)
+plt.axhline(0.95, color='r', linestyle='--', label='95% variance')
+plt.axvline(n_95, color='g', linestyle='--', label=f'{n_95} components')
+plt.title("Cumulative Explained Variance")
+plt.xlabel("Number of Components")
+plt.ylabel("Cumulative Variance")
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+pca2 = PCA(n_components=2)
+X_2d = pca2.fit_transform(X_scaled)
+
+print("Reduced shape:", X_2d.shape)
+
+plt.figure(figsize=(8, 6))
+s = plt.scatter(X_2d[:, 0], X_2d[:, 1], c=y, cmap='tab10', s=5, alpha=0.7)
+plt.colorbar(s, label='Digit')
+plt.title("MNIST in 2D PCA Space")
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.show()
+
+X_reduced = PCA(n_components=n_95).fit_transform(X_scaled)
+print("Shape after 95% variance PCA:", X_reduced.shape)

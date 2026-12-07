@@ -1,0 +1,48 @@
+
+import pandas as pd
+import math
+from collections import Counter
+from pprint import pprint
+
+df = pd.read_csv(r"C:\Users\BMSIT\Desktop\play_tennis.csv")
+
+def entropy(data):
+    c = Counter(data)
+    n = len(data)
+    return -sum((v/n)*math.log2(v/n) for v in c.values())
+
+def info_gain(df, attr, target):
+    n = len(df)
+    return entropy(df[target]) - sum(
+        len(g)/n * entropy(g[target])
+        for _, g in df.groupby(attr)
+    )
+
+def id3(df, target, attrs):
+    c = Counter(df[target])
+
+    if len(c) == 1:
+        return c.most_common(1)[0][0]
+
+    if not attrs:
+        return c.most_common(1)[0][0]
+
+    best = max(attrs, key=lambda a: info_gain(df, a, target))
+    tree = {best: {}}
+
+    for val, g in df.groupby(best):
+        tree[best][val] = id3(
+            g, target, [a for a in attrs if a != best]
+        )
+
+    return tree
+
+attrs = [a for a in df.columns if a not in ['id', 'play']]
+
+print("Entropy:", entropy(df['play']))
+
+for a in attrs:
+    print("Information Gain", a, ":", info_gain(df, a, 'play'))
+
+print("Decision Tree:")
+pprint(id3(df, 'play', attrs))

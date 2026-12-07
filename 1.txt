@@ -1,0 +1,20 @@
+
+import csv
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+
+
+iris = load_iris()
+
+iris_data = pd.read_csv(
+    r"C:\Users\BMSIT\Desktop\iris.csv",
+    names=['Sepal-length', 'sepal-width', 'petal-length', 'petal-width', 'class']
+)
+
+print(iris_data)
+
+import matplotlib.pyplot as plt
+
+plt.plot(iris_data["Sepal-length"])
+plt.show()
